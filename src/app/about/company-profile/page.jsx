@@ -4,48 +4,51 @@ import { fetchChairmain, fetchCompanies, fetchDirectors } from '@/lib/api';
 export const dynamic = "force-dynamic";
 
 export default async function CompanyPage() {
-  const [getCompany, getDirectors, getChairmain] = await Promise.all([
+  // 🚀 Fetch all APIs in parallel
+  const [companiesResponse, directorsResponse, chairmanResponse] = await Promise.all([
     fetchCompanies(),
     fetchDirectors(),
     fetchChairmain(),
   ]);
+  
 
-  // Get first company or use fallback
-  const company = getCompany?.[0] || {
-    name: 'Company Name',
-    mission: 'Mission not available',
-    vision: 'Vision not available',
-    description: 'Description not available',
-    phone: 'Phone not available',
-    email: 'Email not available',
-    website: 'Website not available',
-    address: 'Address not available',
-    facebook_link: null,
-    linkedin_link: null,
-    youtube_link: null,
-    total_employees: 0
+  const companies = companiesResponse?.data || [];
+  const company = companies.length > 0 ? companies[0] : {
+    name: 'Tradeliz Limited',
+    mission: 'To simplify trade globally.',
+    vision: 'Connecting businesses worldwide.',
+    description: 'Tradeliz Limited is a platform for B2B trading solutions.',
+    phone: '+880123456789',
+    email: 'info@tradeliz.com',
+    website: 'https://tradeliz.com',
+    address: 'Dhaka, Bangladesh',
+    facebook_link: 'https://facebook.com/tradeliz',
+    linkedin_link: 'https://linkedin.com/company/tradeliz',
+    youtube_link: 'https://youtube.com/tradeliz',
+    total_employees: 50,
+    model: 'B2B'
   };
 
-  // Get chairman or use fallback
-  const chairman = getChairmain?.[0] || {
+
+  // ✅ Get chairman or fallback
+  const chairman = chairmanResponse?.data?.[0] || {
     name: 'Chairman Name',
     position: 'Chairman',
     phone: 'Phone not available',
     email: 'Email not available'
   };
 
-  // Get directors or use fallback
-  const directors = getDirectors || [{
+  const directors = directorsResponse?.data || [{
     name: 'Director Name',
     position: 'Director',
     phone: 'Phone not available',
     email: 'Email not available'
   }];
 
-
   return (
     <div className="min-h-screen py-12 px-4">
       <div className="max-w-6xl mx-auto">
+
         {/* Header */}
         <div className="bg-gradient-to-r from-[#E91E63] to-purple-500 rounded-xl shadow-2xl p-8 mb-8 text-white">
           <div className="flex items-center gap-4 mb-3">
@@ -58,10 +61,12 @@ export default async function CompanyPage() {
             </div>
           </div>
           <div className="flex flex-wrap gap-4 mt-6">
-            <div className="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-lg">
-              <span className="text-sm text-blue-100">Total Employees</span>
-              <p className="font-semibold">{company.total_employees || 'Not specified'}</p>
-            </div>
+            {company.total_employees > 0 && (
+              <div className="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-lg">
+                <span className="text-sm text-blue-100">Total Employees</span>
+                <p className="font-semibold">{company.total_employees}</p>
+              </div>
+            )}
             <div className="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-lg">
               <span className="text-sm text-blue-100">Business Model</span>
               <p className="font-semibold">{company.model || 'Manpower'}</p>
@@ -70,32 +75,38 @@ export default async function CompanyPage() {
         </div>
 
         {/* Company Description */}
-        <div className="bg-white rounded-2xl shadow-lg p-6 mb-6">
-          <h2 className="text-2xl font-bold text-gray-800 mb-4">About Us</h2>
-          <p className="text-gray-700 leading-relaxed">{company.description}</p>
-        </div>
+        {company.description && (
+          <div className="bg-white rounded-2xl shadow-lg p-6 mb-6">
+            <h2 className="text-2xl font-bold text-gray-800 mb-4">About Us</h2>
+            <p className="text-gray-700 leading-relaxed">{company.description}</p>
+          </div>
+        )}
 
         {/* Mission & Vision */}
         <div className="grid md:grid-cols-2 gap-6 mb-6">
-          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl shadow-lg p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="bg-blue-600 p-2 rounded-lg">
-                <Award className="w-5 h-5 text-white" />
+          {company.mission && (
+            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl shadow-lg p-6">
+              <div className="flex items-center gap-2 mb-4">
+                <div className="bg-blue-600 p-2 rounded-lg">
+                  <Award className="w-5 h-5 text-white" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-800">Our Mission</h3>
               </div>
-              <h3 className="text-xl font-bold text-gray-800">Our Mission</h3>
+              <p className="text-gray-700 leading-relaxed">{company.mission}</p>
             </div>
-            <p className="text-gray-700 leading-relaxed">{company.mission}</p>
-          </div>
-          
-          <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl shadow-lg p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="bg-purple-600 p-2 rounded-lg">
-                <Globe className="w-5 h-5 text-white" />
+          )}
+
+          {company.vision && (
+            <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl shadow-lg p-6">
+              <div className="flex items-center gap-2 mb-4">
+                <div className="bg-purple-600 p-2 rounded-lg">
+                  <Globe className="w-5 h-5 text-white" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-800">Our Vision</h3>
               </div>
-              <h3 className="text-xl font-bold text-gray-800">Our Vision</h3>
+              <p className="text-gray-700 leading-relaxed">{company.vision}</p>
             </div>
-            <p className="text-gray-700 leading-relaxed">{company.vision}</p>
-          </div>
+          )}
         </div>
 
         {/* Leadership Section */}
@@ -104,7 +115,7 @@ export default async function CompanyPage() {
             <Users className="w-5 h-5 text-indigo-600" />
             <h2 className="text-2xl font-bold text-gray-800">Leadership</h2>
           </div>
-          
+
           <div className="grid md:grid-cols-2 gap-4">
             {/* Chairman */}
             <div className="bg-gradient-to-br from-indigo-50 to-blue-50 p-5 rounded-xl border border-indigo-100">
@@ -117,9 +128,7 @@ export default async function CompanyPage() {
                 </span>
               </div>
               <p className="text-lg font-semibold text-gray-800">{chairman.name}</p>
-              {chairman.phone && (
-                <p className="text-gray-600 mt-1">{chairman.phone}</p>
-              )}
+              {chairman.phone && <p className="text-gray-600 mt-1">{chairman.phone}</p>}
               {chairman.email && (
                 <a href={`mailto:${chairman.email}`} className="text-blue-600 hover:underline text-sm">
                   {chairman.email}
@@ -140,9 +149,7 @@ export default async function CompanyPage() {
               {directors.length > 0 ? (
                 <>
                   <p className="text-lg font-semibold text-gray-800">{directors[0].name}</p>
-                  {directors[0].phone && (
-                    <p className="text-gray-600 mt-1">{directors[0].phone}</p>
-                  )}
+                  {directors[0].phone && <p className="text-gray-600 mt-1">{directors[0].phone}</p>}
                   {directors[0].email && (
                     <a href={`mailto:${directors[0].email}`} className="text-blue-600 hover:underline text-sm">
                       {directors[0].email}
@@ -176,20 +183,20 @@ export default async function CompanyPage() {
           )}
         </div>
 
-        {/* Contact & Location Grid */}
+        {/* Contact & Location */}
         <div className="grid md:grid-cols-2 gap-6 mb-6">
-          {/* Office Location */}
-          <div className="bg-white rounded-2xl shadow-lg p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="bg-green-100 p-2 rounded-lg">
-                <MapPin className="w-5 h-5 text-green-600" />
+          {company.address && (
+            <div className="bg-white rounded-2xl shadow-lg p-6">
+              <div className="flex items-center gap-2 mb-4">
+                <div className="bg-green-100 p-2 rounded-lg">
+                  <MapPin className="w-5 h-5 text-green-600" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-800">Office Location</h3>
               </div>
-              <h3 className="text-xl font-bold text-gray-800">Office Location</h3>
+              <p className="text-gray-700 leading-relaxed">{company.address}</p>
             </div>
-            <p className="text-gray-700 leading-relaxed">{company.address}</p>
-          </div>
+          )}
 
-          {/* Contact Information */}
           <div className="bg-white rounded-2xl shadow-lg p-6">
             <div className="flex items-center gap-2 mb-4">
               <div className="bg-purple-100 p-2 rounded-lg">
@@ -198,30 +205,28 @@ export default async function CompanyPage() {
               <h3 className="text-xl font-bold text-gray-800">Contact Details</h3>
             </div>
             <div className="space-y-3">
-              <div>
-                <span className="text-sm text-gray-500">Telephone</span>
-                <p className="text-gray-800">{company.phone}</p>
-              </div>
-              <div>
-                <span className="text-sm text-gray-500">Email</span>
-                <a 
-                  href={`mailto:${company.email}`} 
-                  className="text-blue-600 hover:text-blue-700 hover:underline block"
-                >
-                  {company.email}
-                </a>
-              </div>
-              <div>
-                <span className="text-sm text-gray-500">Website</span>
-                <a 
-                  href={company.website} 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="text-blue-600 hover:text-blue-700 hover:underline block"
-                >
-                  {company.website}
-                </a>
-              </div>
+              {company.phone && (
+                <div>
+                  <span className="text-sm text-gray-500">Telephone</span>
+                  <p className="text-gray-800">{company.phone}</p>
+                </div>
+              )}
+              {company.email && (
+                <div>
+                  <span className="text-sm text-gray-500">Email</span>
+                  <a href={`mailto:${company.email}`} className="text-blue-600 hover:text-blue-700 hover:underline block">
+                    {company.email}
+                  </a>
+                </div>
+              )}
+              {company.website && (
+                <div>
+                  <span className="text-sm text-gray-500">Website</span>
+                  <a href={company.website} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-700 hover:underline block">
+                    {company.website}
+                  </a>
+                </div>
+              )}
             </div>
           </div>
         </div>

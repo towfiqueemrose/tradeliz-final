@@ -1,14 +1,13 @@
 // app/components/Navbar.jsx
-import Image from "next/image";
 import Link from "next/link";
 import { fetchCompanies } from "@/lib/api";
 import NavbarClient from "./Navbar/NavbarClient";
 
 export default async function Navbar() {
   // Server-side data fetching
-  const companies = await fetchCompanies();
+  const response = await fetchCompanies();
+  const companies = response?.data || [];
   const company = companies[0];
-  console.log("📊 Companies:", companies);
 
   return (
     <header className="w-full bg-gradient-to-r from-slate-50 to-gray-100">
@@ -19,8 +18,7 @@ export default async function Navbar() {
             {/* Logo */}
             <div className="flex items-center space-x-3">
               <Link href="/" className="relative">
-              <img src={`${company.logo}?v=${Date.now()}`} className="w-12 h-12" />
-
+              <img src={company?.logo} className="w-12 h-12" />
               </Link>
             </div>
 

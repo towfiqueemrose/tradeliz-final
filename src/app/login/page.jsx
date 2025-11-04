@@ -15,20 +15,21 @@ export default function AdminLoginPage() {
     setError("");
 
     try {
-      const data = await loginAdmin({ email, password });
+      const res = await loginAdmin({ email, password });
 
-      // Save token in localStorage
-      localStorage.setItem("admin_token", data.token);
+      const token = res.data.token;
 
-      // Set cookie for middleware
-      document.cookie = `admin_token=${data.token}; path=/; max-age=86400`;
+      localStorage.setItem("admin_token", token);
+
+      document.cookie = `admin_token=${token}; path=/; max-age=86400`;
 
       alert("✅ Login successful!");
-      router.push("/admin"); // Redirect to admin dashboard
+      router.push("/admin");
     } catch (err) {
       setError(err.message || "Login failed");
     }
   };
+
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100">

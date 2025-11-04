@@ -1,10 +1,15 @@
 "use client";
 import { useState, useEffect } from "react";
-import { checkAdminExists, fetchAdminStatus, registerAdmin } from "@/lib/api";
+import { fetchAdminStatus, registerAdmin } from "@/lib/api";
 import { useRouter } from "next/navigation";
 
 export default function RegisterPage() {
-  const [form, setForm] = useState({ name: "", email: "", password: "", password_confirmation: "" });
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    password_confirmation: ""
+  });
   const [error, setError] = useState("");
   const router = useRouter();
 
@@ -21,7 +26,6 @@ export default function RegisterPage() {
     }
     checkAdmin();
   }, [router]);
-  
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -39,6 +43,7 @@ export default function RegisterPage() {
       <form onSubmit={handleSubmit} className="bg-white shadow p-6 rounded w-80 space-y-3">
         <h1 className="text-xl font-bold text-center">Admin Registration</h1>
         {error && <p className="text-red-500 text-sm">{error}</p>}
+
         <input
           type="text"
           placeholder="Name"
@@ -47,6 +52,7 @@ export default function RegisterPage() {
           className="border p-2 w-full rounded"
           required
         />
+
         <input
           type="email"
           placeholder="Email"
@@ -55,6 +61,7 @@ export default function RegisterPage() {
           className="border p-2 w-full rounded"
           required
         />
+
         <input
           type="password"
           placeholder="Password"
@@ -63,6 +70,11 @@ export default function RegisterPage() {
           className="border p-2 w-full rounded"
           required
         />
+
+        <p className="text-xs text-gray-500 -mt-2 mb-2">
+          Password must be at least 8 characters long, contain 1 number, 1 uppercase letter, and 1 special character.
+        </p>
+
         <input
           type="password"
           placeholder="Confirm Password"
@@ -71,6 +83,7 @@ export default function RegisterPage() {
           className="border p-2 w-full rounded"
           required
         />
+
         <button className="bg-blue-600 text-white p-2 w-full rounded">Register</button>
       </form>
     </div>

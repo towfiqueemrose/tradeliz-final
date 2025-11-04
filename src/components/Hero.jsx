@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 export default function Hero({ data }) {
-  const company = Array.isArray(data) ? data[0] : data;
+  const company = data;
 
   return (
     <main className="max-w-7xl mx-auto">

@@ -8,7 +8,9 @@ export default function CustomerReviews({ reviews }) {
           <Star
             key={i}
             className={`w-4 h-4 ${
-              i < rating ? "text-yellow-400 fill-yellow-400" : "text-gray-300"
+              i < Math.floor(parseFloat(rating))
+                ? "text-yellow-400 fill-yellow-400"
+                : "text-gray-300"
             }`}
           />
         ))}
@@ -17,7 +19,7 @@ export default function CustomerReviews({ reviews }) {
   };
 
   return (
-    <section className="py-6">
+    <section className="py-12 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header Section */}
         <div className="text-center mb-16">
@@ -27,11 +29,9 @@ export default function CustomerReviews({ reviews }) {
               Success Stories
             </span>
           </div>
-
           <h2 className="text-4xl font-bold text-gray-900 mb-4">
             What Our Customers Say
           </h2>
-
           <p className="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
             Don't just take our word for it. Here's what our valued clients have
             to say about their experiences with Tradeliz Limited.
@@ -40,23 +40,21 @@ export default function CustomerReviews({ reviews }) {
 
         {/* Testimonials Grid */}
         <div
-          className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 ${
-            reviews && reviews.length === 1 ? "place-items-center" : ""
-          }`}
+          className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8`}
         >
           {reviews && reviews.length > 0 ? (
             reviews.map((testimonial) => (
               <div
                 key={testimonial.id}
-                className="group bg-white rounded-2xl p-8 shadow-lg hover:shadow-2xl transition-all duration-500 border border-gray-100 hover:border-[#E91E63]/20 hover:-translate-y-2 relative max-w-sm w-full"
+                className="bg-white rounded-2xl p-8 shadow-lg border border-gray-100 transition-all duration-300 hover:shadow-xl h-full flex flex-col"
               >
                 {/* Rating */}
-                <div className="mb-6">
+                <div className="mb-4">
                   <StarRating rating={testimonial.rating} />
                 </div>
 
                 {/* Testimonial Text */}
-                <div className="relative mb-8">
+                <div className="relative mb-6 flex-1">
                   <Quote className="absolute -top-2 -left-2 w-8 h-8 text-[#E91E63]/20" />
                   <p className="text-gray-700 leading-relaxed relative z-10">
                     {testimonial.review}
@@ -64,7 +62,7 @@ export default function CustomerReviews({ reviews }) {
                 </div>
 
                 {/* Client Info */}
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-4 mt-auto">
                   <div className="w-12 h-12 bg-gradient-to-br from-[#E91E63] to-pink-600 rounded-full flex items-center justify-center shadow-lg">
                     <span className="text-white font-semibold text-sm">
                       {testimonial.name
@@ -73,7 +71,6 @@ export default function CustomerReviews({ reviews }) {
                         .join("")}
                     </span>
                   </div>
-
                   <div className="flex-1 min-w-0">
                     <h4 className="font-semibold text-gray-900 truncate">
                       {testimonial.name}
@@ -89,9 +86,6 @@ export default function CustomerReviews({ reviews }) {
                     ) : null}
                   </div>
                 </div>
-
-                {/* Hover Effect Border */}
-                <div className="absolute inset-0 rounded-2xl border-2 border-transparent group-hover:border-[#E91E63]/10 transition-colors duration-500 pointer-events-none" />
               </div>
             ))
           ) : (

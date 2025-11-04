@@ -8,10 +8,13 @@ const Statistic = ({ number, label }) => (
 );
 
 export default function AboutUs({ data }) {
+  const company = data;
+
   return (
     <section className="py-16 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          
           {/* Content Section */}
           <div className="space-y-8">
             <div>
@@ -34,14 +37,16 @@ export default function AboutUs({ data }) {
               </p>
             </div>
 
-            {/* Statistics Grid */}
-            <div className="grid grid-cols-2 gap-8">
-              <div>
-                <h1 className="font-bold text-2xl text-gray-700">
-                  Our Employees: {data[0]?.total_employees}
-                </h1>
+            {/* Show Employees only if it exists */}
+            {company?.total_employees && (
+              <div className="grid grid-cols-2 gap-8">
+                <div>
+                  <h1 className="font-bold text-2xl text-gray-700">
+                    Our Employees: {company.total_employees}
+                  </h1>
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* Image Section */}

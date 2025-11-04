@@ -3,8 +3,9 @@ import CompanyUpdateForm from "@/components/admin/company/UpdateCompanyForm";
 import { fetchCompanies } from "@/lib/api";
 
 export default async function CompanyPage() {
-  const companies = await fetchCompanies();
-  const company = companies.length > 0 ? companies[0] : null;
+   const response = await fetchCompanies();
+  const companies = response?.data || [];
+  const company = companies[0];
 
   return (
     <div className="max-w-3xl mx-auto mt-10">

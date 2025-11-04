@@ -14,9 +14,10 @@ export async function fetchCompanies() {
 }
 
 
+
 export async function fetchCompany(id) {
   const res = await fetch(`${API_URL}/api/companies/${id}`, {
-    cache: "no-store", // 🔥 প্রতিবার fresh data আনবে
+    cache: "no-store", 
   });
 
   if (!res.ok) throw new Error("Company not found");
@@ -247,7 +248,6 @@ export async function deleteReview(id) {
   return res.json();
 }
 
-
 // ================= Admin Auth =================
 export async function fetchAdminStatus() {
   const res = await fetch(`${API_URL}/api/admin/status`, { cache: "no-store" });
@@ -255,9 +255,6 @@ export async function fetchAdminStatus() {
   const data = await res.json();
   return data.exists;
 }
-
-
-
 
 export async function registerAdmin(data) {
   const res = await fetch(`${API_URL}/api/admin/register`, {
@@ -304,11 +301,20 @@ export async function createAdmin(data, token) {
 export async function fetchAdmins(token) {
   const res = await fetch(`${API_URL}/api/admins`, {
     method: "GET",
-    headers: { Authorization: `Bearer ${token}` },
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/json",
+    },
   });
-  if (!res.ok) throw new Error("Failed to fetch admins");
-  return res.json();
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.message || "Failed to fetch admins");
+  }
+  const result = await res.json();
+  return result.data;
 }
+
+
 
 export async function deleteAdmin(id, token) {
   const res = await fetch(`${API_URL}/api/admins/${id}`, {
@@ -321,7 +327,6 @@ export async function deleteAdmin(id, token) {
   }
   return res.json();
 }
-
 
 export async function logout(token) {
   try {

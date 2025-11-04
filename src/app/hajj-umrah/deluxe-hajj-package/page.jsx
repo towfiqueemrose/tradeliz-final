@@ -5,14 +5,13 @@ export const dynamic = "force-dynamic";
 
 export default async function DeluxeHajjPage() {
   const slug = "deluxe-hajj-package";
-  const packageData = await fetchPackageBySlug(slug);
+  const response = await fetchPackageBySlug(slug);
+  const packageData = response?.data || null;
 
   if (!packageData) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-600 text-xl">
-          Failed to load package details 😢
-        </p>
+        <p className="text-gray-600 text-xl">Failed to load package details 😢</p>
       </div>
     );
   }
@@ -24,14 +23,13 @@ export default async function DeluxeHajjPage() {
         <div className="absolute inset-0 opacity-10">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.1),transparent_50%)]"></div>
         </div>
-
         <div className="container mx-auto px-6 py-8 md:py-20 relative z-10">
           <div className="max-w-4xl text-center mx-auto">
             <h1 className="text-5xl font-bold mb-6 leading-tight">
               {packageData.name || "Deluxe Hajj Package"}
             </h1>
             <h4 className="text-xl md:text-2xl text-gray-300 text-center">
-              Ultimate luxury with VIP services and exclusive amenities
+              {packageData.subtitle || "Ultimate luxury with VIP services and exclusive amenities"}
             </h4>
           </div>
         </div>
@@ -43,12 +41,11 @@ export default async function DeluxeHajjPage() {
         <section className="mb-15">
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
-              <p className="text-lg text-gray-600 leading-relaxed mb-6">
+              <p className="text-lg text-gray-600 leading-relaxed text-justify mb-6">
                 {packageData.description ||
                   "The Deluxe Package offers the pinnacle of comfort and luxury for your sacred journey, with 5-star hotels and VIP services throughout your pilgrimage."}
               </p>
             </div>
-
             <div className="relative h-96 rounded-2xl overflow-hidden shadow-2xl">
               <Image
                 src={packageData.image || "/deluxe-hajj.webp"}
@@ -61,15 +58,12 @@ export default async function DeluxeHajjPage() {
         </section>
 
         {/* Package Details */}
-        {packageData.package_details && (
+        {packageData.package_details && packageData.package_details.length > 0 && (
           <section className="mb-12">
             <div className="text-center mb-8">
-              <h2 className="text-4xl font-bold text-gray-900 mb-4">
-                Package Details
-              </h2>
+              <h2 className="text-4xl font-bold text-gray-900 mb-4">Package Details</h2>
               <div className="w-20 h-1 bg-gray-900 mx-auto"></div>
             </div>
-
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
               {packageData.package_details.map((detail, index) => (
                 <div
@@ -86,12 +80,9 @@ export default async function DeluxeHajjPage() {
         {/* Benefits */}
         <section className="mb-6">
           <div className="text-center mb-8">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              Exclusive Benefits
-            </h2>
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">Exclusive Benefits</h2>
             <div className="w-20 h-1 bg-gray-900 mx-auto"></div>
           </div>
-
           <ul className="grid md:grid-cols-2 xl:grid-cols-3 gap-4 text-lg text-gray-700">
             {(packageData.benefits || [
               "5-star hotels near Haram",

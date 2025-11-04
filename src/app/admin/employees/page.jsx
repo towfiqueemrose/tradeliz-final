@@ -19,7 +19,7 @@ export default async function EmployeesPage({ searchParams }) {
     employees = employeesData.data;
   }
 
-  console.log("📊 Final Employees:", employees);
+  console.log("📊 Company:", company);
 
   return (
     <div className="max-w-7xl mx-auto mt-10 px-4">
@@ -41,8 +41,6 @@ export default async function EmployeesPage({ searchParams }) {
 
       {/* ✅ Client-side form for create */}
       <EmployeeForm company={company} />
-
-
     </div>
   );
 }

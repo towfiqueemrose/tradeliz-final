@@ -18,7 +18,6 @@ export default function AdminPage() {
   const [formSuccess, setFormSuccess] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
   const [token, setToken] = useState(null);
 
   // Load token safely only in client
@@ -38,7 +37,7 @@ export default function AdminPage() {
     }
     try {
       const data = await fetchAdmins(token);
-      setAdmins(data);
+      setAdmins(data); 
     } catch (err) {
       setError(err.message || "Failed to load admins");
     } finally {
@@ -115,7 +114,8 @@ export default function AdminPage() {
         token
       );
 
-      setAdmins([...admins, data.new_admin]);
+      // ✅ Laravel response অনুযায়ী access
+      setAdmins([...admins, data.data.admin]); 
       setFormSuccess("Admin created successfully!");
       setForm({
         name: "",

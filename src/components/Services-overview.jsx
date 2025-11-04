@@ -67,29 +67,16 @@ export default function ServicesOverview() {
                 <ul className="space-y-3">
                   {service.features.map((feature, featureIndex) => (
                     <li key={featureIndex} className="flex items-center text-gray-700">
-                      <span className="w-1.5 h-1.5 bg-blue-500 rounded-full mr-3 flex-shrink-0"></span>
+                      <span className="w-1.5 h-1.5 bg-[#E91E63] rounded-full mr-3 flex-shrink-0"></span>
                       <span className="text-sm">{feature}</span>
                     </li>
                   ))}
                 </ul>
-                
-                <div className="mt-8 pt-6 border-t border-gray-200">
-                  <button className="text-blue-600 font-medium text-sm hover:text-blue-700 transition-colors duration-200">
-                    Learn more →
-                  </button>
-                </div>
               </div>
             ))}
           </div>
           
-          <div className="text-center mt-12">
-            <p className="text-gray-600">
-              Need a custom solution?{" "}
-              <a href="/contact" className="text-blue-600 font-medium hover:text-blue-700 underline">
-                Contact us for personalized service
-              </a>
-            </p>
-          </div>
+          
         </div>
       </section>
     );

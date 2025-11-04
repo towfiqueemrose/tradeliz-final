@@ -1,11 +1,10 @@
 "use client";
-
 import { useState, useEffect } from "react";
 import { createPackage, updatePackage } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { X, Plus, Edit } from "lucide-react";
 
-export default function PackageFormModal({ companyId, existingPackage }) {
+export default function PackageFormModal({ companies, existingPackage }) {
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({
     name: "",
@@ -18,6 +17,7 @@ export default function PackageFormModal({ companyId, existingPackage }) {
     is_featured: false,
     is_active: true,
     image: null,
+    company_id: companies?.[0]?.id || "",
   });
 
   const isEdit = !!existingPackage;
@@ -35,9 +35,10 @@ export default function PackageFormModal({ companyId, existingPackage }) {
         is_featured: existingPackage.is_featured || false,
         is_active: existingPackage.is_active || false,
         image: null,
+        company_id: existingPackage.company_id || companies?.[0]?.id || "",
       });
     }
-  }, [existingPackage]);
+  }, [existingPackage, companies]);
 
   const handleNameChange = (e) => {
     const value = e.target.value;
@@ -60,13 +61,12 @@ export default function PackageFormModal({ companyId, existingPackage }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     try {
       const formData = new FormData();
       const benefitsArr = parseArray(form.benefits);
       const detailsArr = parseArray(form.package_details);
 
-      formData.append("company_id", companyId);
+      formData.append("company_id", form.company_id);
       formData.append("name", form.name);
       formData.append("slug", form.slug);
       formData.append("description", form.description);
@@ -74,6 +74,7 @@ export default function PackageFormModal({ companyId, existingPackage }) {
       formData.append("duration", form.duration);
       formData.append("is_featured", form.is_featured ? "1" : "0");
       formData.append("is_active", form.is_active ? "1" : "0");
+
       if (form.image) formData.append("image", form.image);
 
       benefitsArr.forEach((b, i) => formData.append(`benefits[${i}]`, b));
@@ -118,24 +119,35 @@ export default function PackageFormModal({ companyId, existingPackage }) {
       {showModal && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
           <div className="bg-white dark:bg-gray-900 p-6 rounded-2xl shadow-xl w-full max-w-4xl relative overflow-hidden">
-            {/* Close Button */}
             <button
               onClick={() => setShowModal(false)}
               className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 transition"
             >
               <X size={22} />
             </button>
-
             <h2 className="text-2xl font-semibold mb-6 border-b pb-2">
               {isEdit ? "Edit Package" : "Create New Package"}
             </h2>
-
             <form
               onSubmit={handleSubmit}
               className="space-y-5 max-h-[75vh] overflow-y-auto pr-2"
             >
               <div className="grid md:grid-cols-2 gap-5">
-                {/* Name */}
+                <div>
+                  <label className="block mb-1 font-medium">Company</label>
+                  <select
+                    value={form.company_id}
+                    onChange={(e) => setForm({ ...form, company_id: e.target.value })}
+                    className="w-full border border-gray-300 dark:border-gray-700 p-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                    required
+                  >
+                    {companies?.map((company) => (
+                      <option key={company.id} value={company.id}>
+                        {company.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <div>
                   <label className="block mb-1 font-medium">Name</label>
                   <input
@@ -146,127 +158,93 @@ export default function PackageFormModal({ companyId, existingPackage }) {
                     required
                   />
                 </div>
-
-                {/* Slug */}
-                <div>
-                  <label className="block mb-1 font-medium">Slug</label>
-                  <input
-                    type="text"
-                    value={form.slug}
-                    onChange={(e) => {
-                      const cleanValue = e.target.value
-                        .toLowerCase()
-                        .replace(/[^a-z0-9-]/g, ""); // শুধুমাত্র a-z, 0-9, - থাকবে
-                      setForm({ ...form, slug: cleanValue });
-                    }}
-                    placeholder="example-slug"
-                    className="w-full border border-gray-300 dark:border-gray-700 p-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                    required
-                  />
-                </div>
               </div>
-
-              {/* Description */}
+              <div>
+                <label className="block mb-1 font-medium">Slug</label>
+                <input
+                  type="text"
+                  value={form.slug}
+                  onChange={(e) => {
+                    const cleanValue = e.target.value
+                      .toLowerCase()
+                      .replace(/[^a-z0-9-]/g, "");
+                    setForm({ ...form, slug: cleanValue });
+                  }}
+                  placeholder="example-slug"
+                  className="w-full border border-gray-300 dark:border-gray-700 p-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                  required
+                />
+              </div>
               <div>
                 <label className="block mb-1 font-medium">Description</label>
                 <textarea
                   rows="3"
                   value={form.description}
-                  onChange={(e) =>
-                    setForm({ ...form, description: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
                   className="w-full border border-gray-300 dark:border-gray-700 p-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
                 />
               </div>
-
-              {/* Benefits */}
               <div>
                 <label className="block mb-1 font-medium">
                   Benefits{" "}
-                  <span className="text-gray-500 text-sm">
-                    (comma separated)
-                  </span>
+                  <span className="text-gray-500 text-sm">(comma separated)</span>
                 </label>
                 <input
                   type="text"
                   value={form.benefits}
-                  onChange={(e) =>
-                    setForm({ ...form, benefits: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, benefits: e.target.value })}
                   placeholder="e.g. Fast delivery, 24/7 support, Money-back guarantee"
                   className="w-full border border-gray-300 dark:border-gray-700 p-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
                 />
               </div>
-
-              {/* Package Details */}
               <div>
                 <label className="block mb-1 font-medium">
                   Package Details{" "}
-                  <span className="text-gray-500 text-sm">
-                    (comma separated)
-                  </span>
+                  <span className="text-gray-500 text-sm">(comma separated)</span>
                 </label>
                 <input
                   type="text"
                   value={form.package_details}
-                  onChange={(e) =>
-                    setForm({ ...form, package_details: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, package_details: e.target.value })}
                   placeholder="e.g. 10GB Storage, 5 Users, Unlimited Emails"
                   className="w-full border border-gray-300 dark:border-gray-700 p-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
                 />
               </div>
-
               <div className="grid md:grid-cols-2 gap-5">
-                {/* Price */}
                 <div>
                   <label className="block mb-1 font-medium">Price ($)</label>
                   <input
                     type="number"
                     value={form.price}
-                    onChange={(e) =>
-                      setForm({ ...form, price: e.target.value })
-                    }
+                    onChange={(e) => setForm({ ...form, price: e.target.value })}
                     className="w-full border border-gray-300 dark:border-gray-700 p-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
                   />
                 </div>
-
-                {/* Duration */}
                 <div>
                   <label className="block mb-1 font-medium">Duration</label>
                   <input
                     type="text"
                     value={form.duration}
-                    onChange={(e) =>
-                      setForm({ ...form, duration: e.target.value })
-                    }
+                    onChange={(e) => setForm({ ...form, duration: e.target.value })}
                     className="w-full border border-gray-300 dark:border-gray-700 p-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
                   />
                 </div>
               </div>
-
-              {/* Image */}
               <div>
                 <label className="block mb-1 font-medium">Image</label>
                 <input
                   type="file"
                   accept="image/*"
-                  onChange={(e) =>
-                    setForm({ ...form, image: e.target.files[0] })
-                  }
+                  onChange={(e) => setForm({ ...form, image: e.target.files[0] })}
                   className="w-full border border-gray-300 dark:border-gray-700 p-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
                 />
               </div>
-
-              {/* Toggles */}
               <div className="flex items-center gap-6 mt-2">
                 <label className="flex items-center gap-2">
                   <input
                     type="checkbox"
                     checked={form.is_featured}
-                    onChange={(e) =>
-                      setForm({ ...form, is_featured: e.target.checked })
-                    }
+                    onChange={(e) => setForm({ ...form, is_featured: e.target.checked })}
                   />
                   Featured
                 </label>
@@ -274,15 +252,11 @@ export default function PackageFormModal({ companyId, existingPackage }) {
                   <input
                     type="checkbox"
                     checked={form.is_active}
-                    onChange={(e) =>
-                      setForm({ ...form, is_active: e.target.checked })
-                    }
+                    onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
                   />
                   Active
                 </label>
               </div>
-
-              {/* Submit Button */}
               <div className="sticky bottom-0 bg-white dark:bg-gray-900 pt-4 pb-2">
                 <Button
                   type="submit"

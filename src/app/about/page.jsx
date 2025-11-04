@@ -3,20 +3,35 @@ import { fetchCompanies, fetchDirectors } from "@/lib/api";
 export const dynamic = "force-dynamic";
 
 export default async function AboutPage() {
-  const companies = await fetchCompanies();
-  const directors = await fetchDirectors();
+  // 🚀 Fetch both APIs in parallel
+  const [companiesResponse, directorsResponse] = await Promise.all([
+    fetchCompanies(),
+    fetchDirectors(),
+  ]);
 
+  // ✅ Handle company data (single company)
+  const companies = companiesResponse?.data || [];
   const company = companies.length > 0 ? companies[0] : null;
 
-  const directorNames = directors?.length > 0
-    ? directors
-        .filter(d => d.position.toLowerCase() === "director")
-        .map(d => d.name)
-    : [];
+  // ✅ Handle directors
+  const directors = directorsResponse?.data || [];
+  const directorNames =
+    directors?.length > 0
+      ? directors
+          .filter((d) => d.position?.toLowerCase() === "director")
+          .map((d) => d.name)
+      : [];
 
-  const fallbackNames = ["MD Mohiuddin", "MD Ashik Uddin Chowdhury", "Abdullah Saad", "Atikuzzaman"];
+  // ✅ Fallback data if API has no directors
+  const fallbackNames = [
+    "MD Mohiuddin",
+    "MD Ashik Uddin Chowdhury",
+    "Abdullah Saad",
+    "Atikuzzaman",
+  ];
 
-  const displayNames = directorNames.length > 0 ? directorNames : fallbackNames;
+  const displayNames =
+    directorNames.length > 0 ? directorNames : fallbackNames;
 
   return (
     <div className="min-h-screen text-gray-900">
@@ -28,11 +43,15 @@ export default async function AboutPage() {
           </div>
           <h1 className="text-5xl md:text-6xl font-light mb-8 text-gray-800">
             About{" "}
-            <span className="font-normal text-gray-900">{company?.name || "Tradeliz"}</span>
+            <span className="font-normal text-gray-900">
+              {company?.name || "Tradeliz"}
+            </span>
           </h1>
           <div className="w-32 h-0.5 bg-[#E91E63] mx-auto mb-12"></div>
           <p className="text-xl text-gray-600 leading-relaxed max-w-3xl mx-auto">
-            Founded in Dhaka by visionary leaders {displayNames.join(", ")}, {company?.name || "Tradeliz"} represents excellence in Visa services, air ticketing, and comprehensive travel solutions.
+            Founded in Dhaka by visionary leaders {displayNames.join(", ")},{" "}
+            {company?.name || "Tradeliz"} represents excellence in Visa services,
+            air ticketing, and comprehensive travel solutions.
           </p>
         </div>
       </section>
@@ -55,9 +74,15 @@ export default async function AboutPage() {
               </p>
               <div className="mt-8 pt-6 border-t border-[#E91E63]">
                 <div className="flex gap-4 text-sm text-gray-500">
-                  <span className="bg-gray-50 px-3 py-1 rounded">Excellence</span>
-                  <span className="bg-gray-50 px-3 py-1 rounded">Integrity</span>
-                  <span className="bg-gray-50 px-3 py-1 rounded">Development</span>
+                  <span className="bg-gray-50 px-3 py-1 rounded">
+                    Excellence
+                  </span>
+                  <span className="bg-gray-50 px-3 py-1 rounded">
+                    Integrity
+                  </span>
+                  <span className="bg-gray-50 px-3 py-1 rounded">
+                    Development
+                  </span>
                 </div>
               </div>
             </div>
@@ -76,9 +101,13 @@ export default async function AboutPage() {
               </p>
               <div className="mt-8 pt-6 border-t border-[#E91E63]">
                 <div className="flex gap-4 text-sm text-gray-500">
-                  <span className="bg-gray-50 px-3 py-1 rounded">Innovation</span>
+                  <span className="bg-gray-50 px-3 py-1 rounded">
+                    Innovation
+                  </span>
                   <span className="bg-gray-50 px-3 py-1 rounded">Trust</span>
-                  <span className="bg-gray-50 px-3 py-1 rounded">Excellence</span>
+                  <span className="bg-gray-50 px-3 py-1 rounded">
+                    Excellence
+                  </span>
                 </div>
               </div>
             </div>
@@ -90,7 +119,9 @@ export default async function AboutPage() {
       <section className="py-12">
         <div className="container mx-auto px-6">
           <div className="text-center max-w-2xl mx-auto mb-8">
-            <h2 className="text-4xl font-normal mb-6 text-gray-800">Our Foundation</h2>
+            <h2 className="text-4xl font-normal mb-6 text-gray-800">
+              Our Foundation
+            </h2>
             <div className="w-24 h-0.5 bg-[#E91E63] mx-auto"></div>
           </div>
 
@@ -99,10 +130,15 @@ export default async function AboutPage() {
             <div className="bg-white p-10 border border-gray-200 hover:border-gray-300 transition-colors duration-300">
               <div className="mb-8">
                 <div className="w-12 h-0.5 bg-[#E91E63] mb-4"></div>
-                <h3 className="text-2xl font-normal text-gray-800 mb-4">Core Values</h3>
+                <h3 className="text-2xl font-normal text-gray-800 mb-4">
+                  Core Values
+                </h3>
               </div>
               <p className="text-gray-600 leading-relaxed mb-6">
-                We cultivate a culture built on honesty, integrity, and mutual respect—ensuring every client and partner receives unparalleled support and service excellence. Our values are the compass that guides every decision and interaction.
+                We cultivate a culture built on honesty, integrity, and mutual
+                respect—ensuring every client and partner receives unparalleled
+                support and service excellence. Our values are the compass that
+                guides every decision and interaction.
               </p>
               <ul className="space-y-3 text-gray-600">
                 <li className="flex items-center">
@@ -124,10 +160,15 @@ export default async function AboutPage() {
             <div className="bg-white p-10 border border-gray-200 hover:border-gray-300 transition-colors duration-300">
               <div className="mb-8">
                 <div className="w-12 h-0.5 bg-[#E91E63] mb-4"></div>
-                <h3 className="text-2xl font-normal text-gray-800 mb-4">Business Principles</h3>
+                <h3 className="text-2xl font-normal text-gray-800 mb-4">
+                  Business Principles
+                </h3>
               </div>
               <p className="text-gray-600 leading-relaxed mb-6">
-                Our strategic framework adheres to the highest corporate standards, with every team member embracing our Code of Business Principles—making our reputation as valuable as our people and services.
+                Our strategic framework adheres to the highest corporate
+                standards, with every team member embracing our Code of Business
+                Principles—making our reputation as valuable as our people and
+                services.
               </p>
               <ul className="space-y-3 text-gray-600">
                 <li className="flex items-center">
@@ -153,14 +194,20 @@ export default async function AboutPage() {
         <div className="container mx-auto px-6">
           <div className="max-w-4xl mx-auto text-center">
             <div className="mb-12">
-              <h2 className="text-4xl font-normal mb-6 text-gray-800">Our Promise</h2>
+              <h2 className="text-4xl font-normal mb-6 text-gray-800">
+                Our Promise
+              </h2>
               <div className="w-20 h-0.5 bg-[#E91E63] mx-auto"></div>
             </div>
             <blockquote className="text-md md:text-xl font-light text-gray-700 leading-relaxed mb-8 italic">
-              "Excellence in service isn't just our goal—it's our commitment to every client's journey. We believe in building relationships that transcend transactions and create lasting value."
+              "Excellence in service isn't just our goal—it's our commitment to
+              every client's journey. We believe in building relationships that
+              transcend transactions and create lasting value."
             </blockquote>
             <div className="mt-12 pt-8 border-t border-gray-100">
-              <p className="text-gray-600 text-lg">— Tradeliz Leadership Team —</p>
+              <p className="text-gray-600 text-lg">
+                — Tradeliz Leadership Team —
+              </p>
             </div>
           </div>
         </div>
