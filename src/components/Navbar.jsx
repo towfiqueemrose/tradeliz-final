@@ -1,16 +1,14 @@
-// app/components/Navbar.jsx
 import Link from "next/link";
 import { fetchCompanies } from "@/lib/api";
 import NavbarClient from "./Navbar/NavbarClient";
 
 export default async function Navbar() {
-  // Server-side data fetching
   const response = await fetchCompanies();
   const companies = response?.data || [];
   const company = companies[0];
 
   return (
-    <header className="w-full bg-gradient-to-r from-slate-50 to-gray-100">
+    <header className="w-full bg-gradient-to-r from-slate-50 to-gray-100 sticky top-0 z-50">
       {/* Top Section */}
       <div className="backdrop-blur-sm bg-white/90 border-b border-gray-200">
         <div className="max-w-7xl mx-auto">
@@ -18,10 +16,9 @@ export default async function Navbar() {
             {/* Logo */}
             <div className="flex items-center space-x-3">
               <Link href="/" className="relative">
-              <img src={company?.logo} className="w-12 h-12" />
+                <img src={company?.logo} className="w-12 h-12" />
               </Link>
             </div>
-
             {/* Contact Info */}
             <div className="hidden md:flex items-center space-x-8 text-sm">
               <div className="group flex items-center space-x-2 text-slate-600 hover:text-[#E91E63] transition-all duration-300">
@@ -33,7 +30,6 @@ export default async function Navbar() {
                   {company?.phone || "+8801671777774"}
                 </a>
               </div>
-
               <div className="group flex items-center space-x-2 text-slate-600 hover:text-[#E91E63] transition-all duration-300">
                 <span className="text-lg">✉️</span>
                 <a
@@ -43,7 +39,6 @@ export default async function Navbar() {
                   {company?.email || "info@tradeliz.com"}
                 </a>
               </div>
-
               <Link
                 href="/contact"
                 className="relative inline-flex items-center px-5 py-2 bg-gradient-to-r from-[#E91E63] to-[#db2864] text-white font-semibold rounded-sm shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-300 group overflow-hidden"
